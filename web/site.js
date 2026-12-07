@@ -58,9 +58,9 @@ input.addEventListener('input', async () => {
 const menu = document.querySelector('#menu-toggle');
 const sidebar = document.querySelector('#sidebar');
 const sidebarScroll = document.querySelector('.sidebar-scroll');
-const currentPage = sidebarScroll.querySelector('[aria-current="page"]');
+const currentPage = sidebarScroll?.querySelector('[aria-current="page"]');
 const revealCurrentPage = () => {
-  if (!currentPage) return;
+  if (!currentPage || !sidebarScroll) return;
   const item = currentPage.getBoundingClientRect();
   const viewport = sidebarScroll.getBoundingClientRect();
   if (item.top < viewport.top || item.bottom > viewport.bottom) {
@@ -68,20 +68,25 @@ const revealCurrentPage = () => {
   }
 };
 revealCurrentPage();
-menu.addEventListener('click', () => {
-  const open = menu.getAttribute('aria-expanded') !== 'true';
-  menu.setAttribute('aria-expanded', String(open));
-  sidebar.classList.toggle('is-open', open);
-  if (open) revealCurrentPage();
-});
-document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && sidebar.classList.contains('is-open')) {
-    menu.setAttribute('aria-expanded', 'false');
-    sidebar.classList.remove('is-open');
-    menu.focus();
-  }
-});
-document.querySelector('#copy-link').addEventListener('click', async event => {
+if (menu && sidebar) {
+  menu.addEventListener('click', () => {
+    const open = menu.getAttribute('aria-expanded') !== 'true';
+    menu.setAttribute('aria-expanded', String(open));
+    menu.setAttribute('aria-label', open ? '关闭目录' : '打开目录');
+    sidebar.classList.toggle('is-open', open);
+    if (open) revealCurrentPage();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && sidebar.classList.contains('is-open')) {
+      menu.setAttribute('aria-expanded', 'false');
+      menu.setAttribute('aria-label', '打开目录');
+      sidebar.classList.remove('is-open');
+      menu.focus();
+    }
+  });
+}
+const copyLink = document.querySelector('#copy-link');
+if (copyLink) copyLink.addEventListener('click', async event => {
   const button = event.currentTarget;
   const shareLink = new URL(document.querySelector('link[rel="canonical"]').href);
   shareLink.hash = location.hash;
@@ -91,6 +96,7 @@ document.querySelector('#copy-link').addEventListener('click', async event => {
   } catch { button.textContent = '请复制页尾“在线阅读”地址分享'; }
   setTimeout(() => { button.textContent = '分享本页 ↗'; }, 2500);
 });
+
 document.querySelectorAll('.prose table').forEach(table => {
   const wrapper = document.createElement('div');
   wrapper.className = 'table-scroll';
@@ -109,4 +115,23 @@ if ('IntersectionObserver' in window) {
     }
   }, { rootMargin: '-10% 0px -75% 0px' });
   headings.forEach(heading => observer.observe(heading));
+}
+
+const preview = new URLSearchParams(location.search);
+if (preview.has('preview-search') && dialog) {
+  requestAnimationFrame(() => {
+    document.querySelector('[data-search]')?.click();
+    const sample = preview.get('preview-search');
+    if (sample) {
+      input.value = sample;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+  });
+}
+if (preview.has('preview-sidebar') && menu && sidebar) {
+  requestAnimationFrame(() => {
+    menu.setAttribute('aria-expanded', 'true');
+    menu.setAttribute('aria-label', '关闭目录');
+    sidebar.classList.add('is-open');
+  });
 }

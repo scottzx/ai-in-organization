@@ -44,6 +44,11 @@ def render_text(renderer, tokens, index, options, env):
 
 
 MD.add_render_rule('text', render_text)
+OFFICIAL_SITE = 'https://www.dreammate.work/'
+OFFICIAL_BOOK_DEMO = 'https://www.dreammate.work/contact/#book'
+BRAND_MARK_SVG = '''<svg class="brand-mark" width="34" height="34" viewBox="0 0 64 64" fill="none" aria-hidden="true"><defs><linearGradient id="yj-rpt-g1" x1="8%" y1="6%" x2="92%" y2="94%"><stop offset="0%" stop-color="#FAF0D2"/><stop offset="44%" stop-color="#DFB975"/><stop offset="78%" stop-color="#F3DFAF"/><stop offset="100%" stop-color="#B88E46"/></linearGradient><linearGradient id="yj-rpt-g2" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#F4E2B6" stop-opacity="0.82"/><stop offset="100%" stop-color="#C49A52" stop-opacity="0.46"/></linearGradient><radialGradient id="yj-rpt-node" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#FFFDF5"/><stop offset="52%" stop-color="#E7C481"/><stop offset="100%" stop-color="#B68B42"/></radialGradient></defs><ellipse cx="32" cy="32" rx="24.4" ry="9.32" stroke="url(#yj-rpt-g1)" stroke-width="1.75" transform="rotate(-22 32 32)"/><ellipse cx="32" cy="32" rx="24.4" ry="9.32" stroke="url(#yj-rpt-g2)" stroke-width="1.45" transform="rotate(38 32 32)"/><ellipse cx="32" cy="32" rx="24.4" ry="9.32" stroke="url(#yj-rpt-g2)" stroke-width="1.45" transform="rotate(98 32 32)"/><circle cx="54.71" cy="25.6" r="4.9" stroke="url(#yj-rpt-g1)" stroke-width="0.85" opacity="0.45"/><circle cx="54.71" cy="25.6" r="2.8" fill="url(#yj-rpt-node)"/><circle cx="15.1" cy="15.54" r="4.9" stroke="url(#yj-rpt-g1)" stroke-width="0.85" opacity="0.45"/><circle cx="15.1" cy="15.54" r="2.8" fill="url(#yj-rpt-node)"/><circle cx="26.19" cy="54.87" r="4.9" stroke="url(#yj-rpt-g1)" stroke-width="0.85" opacity="0.45"/><circle cx="26.19" cy="54.87" r="2.8" fill="url(#yj-rpt-node)"/></svg>'''
+MENU_TOGGLE_SVG = '<svg class="menu-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><line x1="3.5" y1="6.5" x2="20.5" y2="6.5"/><line x1="3.5" y1="12" x2="20.5" y2="12"/><line x1="3.5" y1="17.5" x2="20.5" y2="17.5"/></svg>'
+
 VOLUMES = (
     ('上册-研究报告', '上册', '研究报告'),
     ('中册-行业解决方案', '中册', '行业方案'),
@@ -379,6 +384,11 @@ def sidebar(current):
     contents += '<p class="nav-label">资料与来源</p>'
     for target, label in [('索引/工信部行业数字化转型资料汇总.md', '工信部资料索引'), ('索引/资料来源说明.md', '资料来源与使用'), ('CHANGELOG.md', '修订记录')]:
         contents += nav_link(current, ROOT / target, label)
+    contents += '<p class="nav-label">一芥智能官网</p>'
+    contents += (f'<a class="sidebar-external" href="{OFFICIAL_SITE}" target="_blank" rel="noopener noreferrer">'
+                 '返回一芥官网 <span aria-hidden="true">↗</span></a>')
+    contents += (f'<a class="sidebar-external" href="{OFFICIAL_BOOK_DEMO}" target="_blank" rel="noopener noreferrer">'
+                 '预约业务演示 <span aria-hidden="true">↗</span></a>')
     nav_label = f'{volume[1]}目录' if volume else '全书导航'
     return (f'<nav class="sidebar-scroll" aria-label="{nav_label}" tabindex="0">{contents}</nav>'
             '<div class="sidebar-contact">'
@@ -407,13 +417,13 @@ def page_shell(current, body, description):
     return f'''<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{escape(title)} · 一芥智能研究院</title><meta name="description" content="{escape(description, quote=True)}">
-<meta name="theme-color" content="#285b4d"><meta property="og:type" content="article"><meta property="og:title" content="{escape(title, quote=True)}">
+<meta name="theme-color" content="#0E2720"><meta property="og:type" content="article"><meta property="og:title" content="{escape(title, quote=True)}">
 <meta property="og:description" content="{escape(description, quote=True)}"><meta property="og:url" content="{canonical}">
 <link rel="canonical" href="{canonical}"><link rel="icon" href="{asset('favicon.svg')}" type="image/svg+xml"><link rel="stylesheet" href="{asset('site.css')}">
 <script src="{asset('site.js')}" data-site defer></script></head><body>
 <a class="skip" href="#main">跳到正文</a>
-<header class="topbar"><a class="brand" aria-label="一芥智能研究院首页" href="{href(current, ROOT / 'README.md')}"><span class="brand-symbol">芥</span><span class="brand-text"><strong>一芥智能研究院</strong><small>YIJIE INTELLIGENCE INSTITUTE</small></span></a>
-<div class="header-actions">{volume_navigation(current)}<button class="search-trigger" data-search aria-haspopup="dialog">搜索内容 <kbd>⌘ K</kbd></button><button id="menu-toggle" class="menu-toggle" aria-expanded="false" aria-controls="sidebar">目录 ☰</button></div></header>
+<header class="topbar"><a class="brand" aria-label="一芥智能研究院首页" href="{href(current, ROOT / 'README.md')}">{BRAND_MARK_SVG}<span class="brand-text"><strong>一芥智能研究院</strong><small>YIJIE INTELLIGENCE INSTITUTE</small></span></a>
+<div class="header-actions"><div class="header-outbound" aria-label="官网衔接"><a href="{OFFICIAL_SITE}" target="_blank" rel="noopener noreferrer">返回一芥官网 <span aria-hidden="true">↗</span></a><a href="{OFFICIAL_BOOK_DEMO}" target="_blank" rel="noopener noreferrer">预约业务演示 <span aria-hidden="true">↗</span></a></div>{volume_navigation(current)}<button class="search-trigger" data-search aria-haspopup="dialog">搜索内容 <kbd>⌘ K</kbd></button><button id="menu-toggle" class="menu-toggle" type="button" aria-expanded="false" aria-controls="sidebar" aria-label="打开目录">{MENU_TOGGLE_SVG}</button></div></header>
 <div class="layout"><aside id="sidebar" class="sidebar" aria-label="阅读导航">{sidebar(current)}</aside><div class="workspace">{body}</div></div>
 <dialog id="search-dialog" aria-labelledby="search-label"><div class="search-top"><label id="search-label" for="search-input">搜索报告与案例</label><button id="search-close" aria-label="关闭搜索">×</button></div><input id="search-input" type="search" placeholder="试试：线索、制造业、组织变革…" autocomplete="off"><div id="search-results" aria-live="polite">输入关键词，搜索报告、案例与资料索引。</div></dialog>
 </body></html>'''
@@ -568,7 +578,12 @@ def main():
             '<p>案例已更新分类，<a href="' + escape(relative, quote=True)
             + '">前往现行页面</a>。</p></html>', encoding='utf-8')
     (OUT / '.nojekyll').touch()
-    (OUT / '404.html').write_text('<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>页面未找到</title><body style="font-family:system-ui;padding:10%;background:#f8f7f3;color:#285b4d"><h1>这篇内容可能已经调整</h1><p>请从报告首页重新查找，或使用首页的全文搜索。</p><a href="' + SITE + '">返回报告首页 →</a></body></html>', encoding='utf-8')
+    (OUT / '404.html').write_text(
+        '<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+        '<meta name="theme-color" content="#0E2720"><title>页面未找到</title>'
+        '<body style="font-family:Inter,-apple-system,PingFang SC,Microsoft YaHei,sans-serif;padding:10%;background:#F6F3EA;color:#163B31">'
+        '<h1>这篇内容可能已经调整</h1><p>请从报告首页重新查找，或使用首页的全文搜索。</p>'
+        '<a href="' + SITE + '" style="color:#8A6630">返回报告首页 →</a></body></html>', encoding='utf-8')
     # Validate the deployed paths, including cross-volume case anchors and assets.
     pages = {}
     for path in OUT.rglob('*.html'):
